@@ -41,6 +41,10 @@ public class BootCompletedReceiver extends BroadcastReceiver {
 
         // make sure the app icon is removed every time the device boots.
         if (action.equals(Intent.ACTION_BOOT_COMPLETED)) {
+            if (!StkGuard.isEnabled(context)) {
+                StkAppInstaller.uninstall(context);
+                return;
+            }
             Bundle args = new Bundle();
             args.putInt(StkAppService.OPCODE, StkAppService.OP_BOOT_COMPLETED);
             context.startService(new Intent(context, StkAppService.class)

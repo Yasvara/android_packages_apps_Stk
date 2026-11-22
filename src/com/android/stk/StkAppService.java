@@ -336,6 +336,11 @@ public class StkAppService extends Service implements Runnable {
     public void onStart(Intent intent, int startId) {
         if (intent == null) {
             CatLog.d(LOG_TAG, "StkAppService onStart intent is null so return");
+            // Sticky restart after the process died; don't come back while toolkit is off.
+            if (!StkGuard.isEnabled(this)) {
+                StkAppInstaller.uninstall(this);
+                stopSelf();
+            }
             return;
         }
 

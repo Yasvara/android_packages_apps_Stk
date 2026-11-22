@@ -40,6 +40,17 @@ public class StkCmdReceiver extends BroadcastReceiver {
             return;
         }
 
+        if (!StkGuard.isEnabled(context)) {
+            if (action.equals(AppInterface.CAT_CMD_ACTION)) {
+                StkGuard.reject(intent);
+                return;
+            }
+            // Only let a service started before the switch flipped wind down.
+            if (StkAppService.getInstance() == null) {
+                return;
+            }
+        }
+
         if (action.equals(AppInterface.CAT_CMD_ACTION)) {
             handleAction(context, intent, StkAppService.OP_CMD);
         } else if (action.equals(AppInterface.CAT_SESSION_END_ACTION)) {
