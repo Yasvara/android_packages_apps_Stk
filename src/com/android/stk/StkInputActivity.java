@@ -33,7 +33,6 @@ import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
-import android.view.Window;
 import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
@@ -161,9 +160,6 @@ public class StkInputActivity extends AppCompatActivity implements View.OnClickL
             finish();
             return;
         }
-
-        requestWindowFeature(Window.FEATURE_NO_TITLE);
-
         StkApp.setupEdgeToEdge(this);
         // Set the layout for this activity.
         setContentView(R.layout.stk_input);
@@ -241,7 +237,7 @@ public class StkInputActivity extends AppCompatActivity implements View.OnClickL
         if (appService == null) {
             return;
         }
-        // Avoid sending the terminal response while the activty is being restarted
+        // Avoid sending the terminal response while the activity is being restarted
         // due to some kind of configuration change.
         if (!isChangingConfigurations()) {
             // If the input activity is finished by stkappservice
@@ -425,7 +421,7 @@ public class StkInputActivity extends AppCompatActivity implements View.OnClickL
         }
 
         if (mAlarmTime == NO_INPUT_ALARM) {
-            int duration = StkApp.calculateDurationInMilis(mStkInput.duration);
+            int duration = StkApp.calculateDurationInMillis(mStkInput.duration);
             if (duration <= 0) {
                 duration = StkApp.UI_TIMEOUT;
             }
@@ -469,8 +465,6 @@ public class StkInputActivity extends AppCompatActivity implements View.OnClickL
 
         if (mStkInput.icon != null) {
             ImageView imageView = (ImageView) findViewById(R.id.icon);
-            imageView.setContentDescription(StkAppService.TEXT_ICON_FROM_COMMAND + ": "
-                    + mStkInput.text);
             imageView.setImageBitmap(mStkInput.icon);
             imageView.setVisibility(View.VISIBLE);
         }

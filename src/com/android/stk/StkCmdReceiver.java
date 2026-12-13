@@ -23,8 +23,8 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-
-import com.android.internal.telephony.cat.AppInterface;
+import android.telephony.AnomalyReporter;
+import java.util.UUID;
 
 /**
  * Receiver class to get STK intents, broadcasted by telephony layer.
@@ -32,6 +32,8 @@ import com.android.internal.telephony.cat.AppInterface;
  */
 public class StkCmdReceiver extends BroadcastReceiver {
     private static final String LOG_TAG = StkCmdReceiver.class.getSimpleName();
+    private static final UUID STK_START_SERVICE_ANOMALY_UUID =
+            UUID.fromString("db73be5f-73a7-4967-a027-88aefb4592cc");
 
     @Override
     public void onReceive(Context context, Intent intent) {
@@ -85,7 +87,6 @@ public class StkCmdReceiver extends BroadcastReceiver {
             args.putInt(AppInterface.REFRESH_RESULT,
                     intent.getIntExtra(AppInterface.REFRESH_RESULT,
                     IccRefreshResponse.REFRESH_RESULT_FILE_UPDATE));
-            args.putString(AppInterface.AID, intent.getStringExtra(AppInterface.AID));
         } else if (StkAppService.OP_ALPHA_NOTIFY == op) {
             String alphaString = intent.getStringExtra(AppInterface.ALPHA_STRING);
             args.putString(AppInterface.ALPHA_STRING, alphaString);
@@ -95,6 +96,12 @@ public class StkCmdReceiver extends BroadcastReceiver {
                 "args: " + args + ", slot id: " + slot_id);
         Intent toService = new Intent(context, StkAppService.class);
         toService.putExtras(args);
-        context.startService(toService);
+        try {
+            context.startService(toService);
+        } catch (IllegalStateException e) {
+            CatLog.e(LOG_TAG, "Failed to start StkAppService: " + e);
+            AnomalyReporter.reportAnomaly(STK_START_SERVICE_ANOMALY_UUID,
+                    "Failed to start StkAppService");
+        }
     }
 }

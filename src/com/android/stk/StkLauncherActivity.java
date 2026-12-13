@@ -69,8 +69,6 @@ public class StkLauncherActivity extends ListActivity {
         actionBar.setCustomView(R.layout.stk_title);
         actionBar.setDisplayShowCustomEnabled(true);
 
-        StkApp.setupEdgeToEdge(this);
-
         setContentView(R.layout.stk_menu_list);
         mTitleTextView = (TextView) findViewById(R.id.title_text);
         mTitleIconView = (ImageView) findViewById(R.id.title_icon);
@@ -220,11 +218,11 @@ public class StkLauncherActivity extends ListActivity {
             return 0;
         }
     }
-    private void launchSTKMainMenu(int slodId) {
+    private void launchSTKMainMenu(int slotId) {
         Bundle args = new Bundle();
         CatLog.d(LOG_TAG, "launchSTKMainMenu.");
         args.putInt(StkAppService.OPCODE, StkAppService.OP_LAUNCH_APP);
-        args.putInt(StkAppService.SLOT_ID, slodId);
+        args.putInt(StkAppService.SLOT_ID, slotId);
         startService(new Intent(this, StkAppService.class)
                 .putExtras(args));
     }
